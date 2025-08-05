@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Wave Diffraction Simulation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            text-align: center;
+        }
+        canvas {
+            border: 1px solid #000;
+            margin-top: 20px;
+        }
+        label {
+            display: block;
+            margin: 10px 0;
+        }
+        .description {
+            text-align: left;
+            margin: 30px auto;
+            max-width: 700px;
+            font-size: 14px;
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Wave Diffraction Simulator</h1>
+    <p>Explore how <strong>slit size</strong> and <strong>wavelength</strong> affect diffraction.</p>
+
+    <label for="slitSize">Slit Size / Saiz Celah: <span id="slitValue">50</span></label>
+    <input type="range" id="slitSize" min="10" max="100" value="50">
+
+    <label for="wavelength">Wavelength / Panjang Gelombang: <span id="waveValue">20</span></label>
+    <input type="range" id="wavelength" min="10" max="100" value="20">
+
+    <canvas id="canvas" width="600" height="400"></canvas>
+
+    <div class="description">
+        <h3>💡 Wave Diffraction Pattern / Corak Pembelauan Gelombang</h3>
+        <p><strong>1. Fixed Wavelength / Panjang Gelombang Tetap</strong><br>
+        - When the slit becomes narrower, the wavefronts bend more and spread wider.<br>
+        - Semakin sempit celah, semakin ketara pembelauan berlaku.</p>
+
+        <p><strong>2. Fixed Slit Size / Saiz Celah Tetap</strong><br>
+        - When the wavelength increases, diffraction becomes more obvious and spreads further.<br>
+        - Semakin panjang gelombang, semakin jelas corak pembelauan.</p>
+
+        <p><strong>Key Concept:</strong> Diffraction is more significant when the wavelength is comparable to or larger than the slit size.<br>
+        <em>Pembelauan lebih ketara apabila panjang gelombang hampir sama atau lebih besar daripada saiz celah.</em></p>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const slitSlider = document.getElementById('slitSize');
+        const waveSlider = document.getElementById('wavelength');
+        const slitValue = document.getElementById('slitValue');
+        const waveValue = document.getElementById('waveValue');
+
+        let offset = 0;
+
+        function drawArrow(fromX, fromY, toX, toY, color = 'magenta') {
+            const headlen = 10;
+            const dx = toX - fromX;
+            const dy = toY - fromY;
+            const angle = Math.atan2(dy, dx);
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(fromX, fromY);
+            ctx.lineTo(toX, toY);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+            ctx.lineTo(toX, toY);
+            ctx.fill();
+        }
+
+        function drawWavefronts(slitWidth, wavelength) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = 'blue';
+            for (let i = -wavelength; i < canvas.width / 2 - 5; i += wavelength) {
+                const x = i + offset % wavelength;
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+
+            drawArrow(canvas.width / 4, canvas.height / 2, canvas.width / 2 - 10, canvas.height / 2);
+            ctx.fillStyle = 'black';
+            ctx.font = '14px Arial';
+            ctx.fillText('Incident Wavefront / Gelombang Tuju', canvas.width / 4 - 80, canvas.height / 2 - 10);
+
+            ctx.fillStyle = 'black';
+            ctx.fillRect(canvas.width / 2 - 5, 0, 10, canvas.height / 2 - slitWidth / 2);
+            ctx.fillRect(canvas.width / 2 - 5, canvas.height / 2 + slitWidth / 2, 10, canvas.height / 2 - slitWidth / 2);
+            ctx.fillText('Slit / Celah', canvas.width / 2 - 30, canvas.height / 2 + 5);
+
+            let arcExtent = Math.PI / 6;
+            if (wavelength >= slitWidth) {
+                arcExtent = Math.PI;
+            } else if (wavelength >= slitWidth * 0.75) {
+                arcExtent = Math.PI * 0.75;
+            } else if (wavelength >= slitWidth * 0.5) {
+                arcExtent = Math.PI / 2;
+            }
+
+            ctx.strokeStyle = 'blue';
+            for (let r = wavelength + (offset % wavelength); r < 300; r += wavelength) {
+                ctx.beginPath();
+                ctx.arc(canvas.width / 2, canvas.height / 2, r, -arcExtent / 2, arcExtent / 2);
+                ctx.stroke();
+            }
+
+            drawArrow(canvas.width / 2 + 10, canvas.height / 2 + 30, canvas.width / 2 + 90, canvas.height / 2 + 60);
+            drawArrow(canvas.width / 2 + 10, canvas.height / 2 - 30, canvas.width / 2 + 90, canvas.height / 2 - 60);
+            ctx.fillText('Diffracted Wavefronts / Gelombang Pembiasan', canvas.width / 2 - 80, canvas.height / 2 + 10);
+        }
+
+        function animate() {
+            offset += 1;
+            const slitWidth = parseInt(slitSlider.value);
+            const wavelength = parseInt(waveSlider.value);
+            slitValue.textContent = slitWidth;
+            waveValue.textContent = wavelength;
+            drawWavefronts(slitWidth, wavelength);
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
